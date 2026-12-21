@@ -1,13 +1,18 @@
+import os
+import secrets
+
 from flask import Flask, render_template, request, session, redirect, url_for
 from models import db, User, Place
 from forms import SignupForm, LoginForm, AddressForm
 
 app = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://postgres:root@localhost:5432/learningflask'
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'postgresql://localhost:5432/learningflask')
 db.init_app(app)
 
-app.secret_key = "development-key"
+# Set SECRET_KEY in any deployment. The random fallback logs everyone out on restart
+# and does not work with more than one worker process.
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 @app.route("/")
 def index():
@@ -96,4 +101,4 @@ def home():
     return render_template("home.html", form=form, my_coordinates=my_coordinates, places=places)
 
 if __name__ == "__main__":
-  app.run(debug=True)
+  app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

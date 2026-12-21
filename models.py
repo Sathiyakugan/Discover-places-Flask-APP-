@@ -2,7 +2,8 @@ from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
 import geocoder
-import urllib
+from urllib.parse import urljoin
+from urllib.request import urlopen
 import json
 
 
@@ -14,7 +15,7 @@ class User(db.Model):
   firstname = db.Column(db.String(100))
   lastname = db.Column(db.String(100))
   email = db.Column(db.String(120), unique=True)
-  pwdhash = db.Column(db.String(54))
+  pwdhash = db.Column(db.String(255))
 
   def __init__(self, firstname, lastname, email, password):
     self.firstname = firstname.title()
@@ -36,7 +37,7 @@ class Place(object):
     return int(meters / 80)  
 
   def wiki_path(self, slug):
-    return urllib.urlparse.urljoin("http://en.wikipedia.org/wiki/", slug.replace(' ', '_'))
+    return urljoin("http://en.wikipedia.org/wiki/", slug.replace(' ', '_'))
   
   def address_to_latlng(self, address):
     g = geocoder.google(address)
@@ -46,7 +47,7 @@ class Place(object):
     lat, lng = self.address_to_latlng(address)
     
     query_url = 'https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gsradius=5000&gscoord={0}%7C{1}&gslimit=20&format=json'.format(lat, lng)
-    g = urllib.urlopen(query_url)
+    g = urlopen(query_url)
     results = g.read()
     g.close()
 
